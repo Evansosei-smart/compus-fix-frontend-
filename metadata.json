@@ -1,0 +1,6 @@
+{
+  "name": "CampusFix",
+  "description": "University campus maintenance reporting and tracking system — Student Experience frontend built from the official CampusFix Figma design.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
