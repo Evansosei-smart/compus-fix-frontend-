@@ -102,14 +102,23 @@ async function apiRequest<T>(path: string, init: RequestInit = {}): Promise<T> {
 export const campusFixApi = {
   auth: {
     register: (payload: { fullName: string; email: string; password: string }) =>
-      apiRequest<{ token: string; user: User }>('/api/auth/register', {
-        method: 'POST',
-        body: JSON.stringify(payload),
-      }),
+  apiRequest<{ token: string; user: User }>('/api/auth/register', {
+    method: 'POST',
+    body: JSON.stringify({
+      name: payload.fullName,
+      email: payload.email,
+      password: payload.password,
+    }),
+  }),
     login: (payload: { email: string; password: string }) =>
       apiRequest<{ token: string; user: User }>('/api/auth/login', {
         method: 'POST',
         body: JSON.stringify(payload),
+      }),
+    googleLogin: (credential: string) =>
+      apiRequest<{ token: string; user: User }>('/api/auth/google', {
+        method: 'POST',
+        body: JSON.stringify({ credential }),
       }),
     me: () => apiRequest<User>('/api/auth/me'),
   },
