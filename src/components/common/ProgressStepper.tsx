@@ -17,12 +17,13 @@ interface ProgressStepperProps {
  * Five-step horizontal stepper matching the Figma card design (Pages 5, 7, 9).
  */
 export function ProgressStepper({ status, compact = false }: ProgressStepperProps) {
-  const currentIndex = getStatusStepIndex(status);
-  const stepNumber = getStatusStepNumber(status);
+  const isRejected = status === 'Rejected';
+  const currentIndex = isRejected ? -1 : getStatusStepIndex(status);
+  const stepNumber = isRejected ? 0 : getStatusStepNumber(status);
   const isAllDone = status === 'Resolved';
 
   return (
-    <div aria-label={`Progress: ${status}, Step ${stepNumber} of 5`}>
+    <div aria-label={isRejected ? 'Progress: Rejected' : `Progress: ${status}, Step ${stepNumber} of 5`}>
       <div className="flex items-center">
         {CORE_STATUSES.map((step, index) => {
           const isCompleted = isAllDone ? true : index < currentIndex;
@@ -88,7 +89,9 @@ export function ProgressStepper({ status, compact = false }: ProgressStepperProp
         }`}
       >
         <span className="font-semibold text-slate-900">{status}</span>
-        <span className="text-slate-500">Step {stepNumber} of 5</span>
+        <span className="text-slate-500">
+          {isRejected ? 'Closed' : `Step ${stepNumber} of 5`}
+        </span>
       </div>
     </div>
   );
@@ -104,7 +107,7 @@ interface VerticalTimelineProps {
  * and Confirmation (D1/T4/D5).
  */
 export function VerticalTimeline({ currentStatus, timeline }: VerticalTimelineProps) {
-  const currentIndex = getStatusStepIndex(currentStatus);
+  const currentIndex = currentStatus === 'Rejected' ? -1 : getStatusStepIndex(currentStatus);
   const isAllDone = currentStatus === 'Resolved';
 
   return (

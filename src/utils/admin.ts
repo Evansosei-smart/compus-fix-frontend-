@@ -22,6 +22,7 @@ const STATUS_RANK: Record<ReportStatus, number> = CORE_STATUSES.reduce(
   },
   {} as Record<ReportStatus, number>
 );
+STATUS_RANK.Rejected = CORE_STATUSES.length;
 
 export function filterAndSortAdminReports(
   reports: AdminReport[],
@@ -235,6 +236,7 @@ export function buildAdminOverviewMetrics(reports: AdminReport[]): AdminOverview
     },
     {} as Record<ReportStatus, number>
   );
+  statusCounts.Rejected = 0;
   const buildingCounts = new Map<string, number>();
   const categoryCounts = new Map<string, number>();
 

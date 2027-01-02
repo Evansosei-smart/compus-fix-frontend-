@@ -147,8 +147,6 @@ export function ReportsProvider({ children }: { children: ReactNode }) {
   const { user, isLiveBackend } = useAuth();
   const { pushNotification } = useNotifications();
   const [allReports, setAllReports] = useState<MaintenanceReport[]>([]);
-  const [livePublicReports, setLivePublicReports] = useState<MaintenanceReport[]>([]);
-  const [nearbyUnavailable, setNearbyUnavailable] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const initialDraft = useMemo(() => readSavedDraft(), []);
@@ -167,29 +165,15 @@ export function ReportsProvider({ children }: { children: ReactNode }) {
 const refreshReports = useCallback(async () => {
   setLoading(true);
   setError(null);
-  setNearbyUnavailable(false);
 
   try {
     if (isLiveApiConfigured()) {
-      setLivePublicReports([]);
-      setNearbyUnavailable(true);
-
       if (!user) {
         setAllReports([]);
         return;
       }
 
-      const liveList = await campusFixApi.reports.list();
-
-      const reports = Array.isArray(liveList)
-        ? liveList
-        : Array.isArray(
-            (liveList as unknown as { reports?: MaintenanceReport[] })?.reports
-          )
-          ? (liveList as unknown as { reports: MaintenanceReport[] }).reports
-          : [];
-
-      setAllReports(reports);
+      setAllReports(await campusFixApi.reports.list());
     } else {
       const stored = loadReviewReports();
       setAllReports(Array.isArray(stored) ? stored : []);
@@ -229,16 +213,17 @@ const refreshReports = useCallback(async () => {
   const myReports = useMemo(() => {
     if (!user) return [];
     if (isLiveBackend) {
-      return allReports.filter((r) => !r.ownerId || r.ownerId === user.id);
+      return allReports.filter((r) => r.ownerId === user.id);
     }
     return allReports.filter((r) => r.ownerId === user.id);
   }, [allReports, user, isLiveBackend]);
 
- const nearbySource: MaintenanceReport[] = Array.isArray(
-  isLiveBackend ? livePublicReports : allReports
-)
-  ? (isLiveBackend ? livePublicReports : allReports)
-  : [];
+  const nearbyUnavailable = isLiveBackend;
+  const nearbySource: MaintenanceReport[] = isLiveBackend
+    ? []
+    : Array.isArray(allReports)
+      ? allReports
+      : [];
 
   const nearbyReports = useMemo<PublicReportSummary[]>(() => {
     // Public nearby list shows reports strictly with privacy-safe summary fields.
@@ -338,7 +323,8 @@ const refreshReports = useCallback(async () => {
         throw new Error('You must be signed in to edit a report.');
       }
       if (isLiveBackend) {
-        const updated = await campusFixApi.reports.update(reportId, patch);
+        const category = allReports.find((report) => report.id === reportId)?.category;
+        const updated = await campusFixApi.reports.update(reportId, patch, category);
         setAllReports((prev) => prev.map((item) => (item.id === reportId ? updated : item)));
         return updated;
       }
@@ -347,7 +333,7 @@ const refreshReports = useCallback(async () => {
       syncStudentReportUpdated(updated);
       return updated;
     },
-    [user, isLiveBackend]
+    [user, isLiveBackend, allReports]
   );
 
   const withdrawReport = useCallback(
@@ -377,7 +363,7 @@ const refreshReports = useCallback(async () => {
       }
       if (isLiveBackend) {
         try {
-          const res = await campusFixApi.unconfirmed.toggleMeToo(reportId);
+          const res = await campusFixApi.reports.toggleMeToo(reportId);
           setAllReports((prev) =>
             prev.map((item) =>
               item.id === reportId
