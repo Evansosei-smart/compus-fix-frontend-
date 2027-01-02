@@ -164,45 +164,43 @@ export function ReportsProvider({ children }: { children: ReactNode }) {
   const [signInPromptOpen, setSignInPromptOpen] = useState(false);
   const [signInPromptReturnTo, setSignInPromptReturnTo] = useState('/nearby');
 
-  const refreshReports = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-    setNearbyUnavailable(false);
-    try {
-      if (isLiveApiConfigured()) {
-        // Attempt public Nearby feed separately since GET /api/reports/public is unconfirmed.
-        const publicPromise = campusFixApi.unconfirmed
-          .listPublicNearby()
-          .then((list) => {
-            setLivePublicReports(list);
-            setNearbyUnavailable(false);
-          })
-          .catch(() => {
-            setLivePublicReports([]);
-            setNearbyUnavailable(true);
-          });
+const refreshReports = useCallback(async () => {
+  setLoading(true);
+  setError(null);
+  setNearbyUnavailable(false);
 
-        if (!user) {
-          setAllReports([]);
-          await publicPromise;
-          setLoading(false);
-          return;
-        }
-        const [liveList] = await Promise.all([
-          campusFixApi.reports.list(),
-          publicPromise,
-        ]);
-        setAllReports(liveList);
-      } else {
-        const stored = loadReviewReports();
-        setAllReports(stored);
+  try {
+    if (isLiveApiConfigured()) {
+      setLivePublicReports([]);
+      setNearbyUnavailable(true);
+
+      if (!user) {
+        setAllReports([]);
+        return;
       }
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not load reports.');
-    } finally {
-      setLoading(false);
+
+      const liveList = await campusFixApi.reports.list();
+
+      const reports = Array.isArray(liveList)
+        ? liveList
+        : Array.isArray(
+            (liveList as unknown as { reports?: MaintenanceReport[] })?.reports
+          )
+          ? (liveList as unknown as { reports: MaintenanceReport[] }).reports
+          : [];
+
+      setAllReports(reports);
+    } else {
+      const stored = loadReviewReports();
+      setAllReports(Array.isArray(stored) ? stored : []);
     }
-  }, [user]);
+  } catch (err) {
+    setAllReports([]);
+    setError(err instanceof Error ? err.message : 'Could not load reports.');
+  } finally {
+    setLoading(false);
+  }
+}, [user]);
 
   useEffect(() => {
     void refreshReports();
@@ -236,7 +234,11 @@ export function ReportsProvider({ children }: { children: ReactNode }) {
     return allReports.filter((r) => r.ownerId === user.id);
   }, [allReports, user, isLiveBackend]);
 
-  const nearbySource = isLiveBackend ? livePublicReports : allReports;
+ const nearbySource: MaintenanceReport[] = Array.isArray(
+  isLiveBackend ? livePublicReports : allReports
+)
+  ? (isLiveBackend ? livePublicReports : allReports)
+  : [];
 
   const nearbyReports = useMemo<PublicReportSummary[]>(() => {
     // Public nearby list shows reports strictly with privacy-safe summary fields.
