@@ -29,6 +29,7 @@ const STATUS_PIN_COLOR: Record<ReportStatus, string> = {
   Assigned: '#1d4ed8',
   'In progress': '#6d28d9',
   Resolved: '#047857',
+  Rejected: '#b91c1c',
 };
 
 interface CampusMapProps {

@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { Eye, EyeOff, Loader2, XCircle } from 'lucide-react';
 import { AnimatedInlineMessage } from '../../components/motion/MotionPrimitives';
 import { AuthSplitLayout } from '../../components/layout/AuthSplitLayout';
+import { GoogleSignInButton } from '../../components/common/GoogleSignInButton';
 import {
   AUTH_ERROR_ALERT_CLASS,
   AUTH_PRIMARY_BUTTON_CLASS,
@@ -219,6 +220,14 @@ export function RegisterPage() {
           )}
         </button>
       </form>
+
+      <div className="my-5 flex items-center gap-3">
+        <div className="h-px flex-1 bg-slate-200" />
+        <span className="text-xs font-medium uppercase tracking-wider text-slate-400">or</span>
+        <div className="h-px flex-1 bg-slate-200" />
+      </div>
+
+      <GoogleSignInButton onError={(msg) => setFormError(msg)} />
 
       <div className="mt-5 space-y-2 text-center">
         <p className="text-[14px] text-slate-600">

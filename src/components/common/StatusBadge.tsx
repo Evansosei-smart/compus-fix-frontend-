@@ -1,5 +1,5 @@
 import { motion } from 'motion/react';
-import { CheckCircle2, Circle, Clock, User } from 'lucide-react';
+import { CheckCircle2, Circle, Clock, User, XCircle } from 'lucide-react';
 import type { ReportStatus } from '../../types/campusfix';
 import { EASE_OUT_EXPO } from '../motion/MotionPrimitives';
 
@@ -45,6 +45,10 @@ const STATUS_STYLE_MAP: Record<
   Resolved: {
     wrapper: 'bg-[#ecfdf5] border-[#a7f3d0] text-[#047857]',
     renderIcon: () => <CheckCircle2 className="h-3.5 w-3.5 stroke-[2]" aria-hidden="true" />,
+  },
+  Rejected: {
+    wrapper: 'bg-[#fef2f2] border-[#fecaca] text-[#b91c1c]',
+    renderIcon: () => <XCircle className="h-3.5 w-3.5 stroke-[2]" aria-hidden="true" />,
   },
 };
 

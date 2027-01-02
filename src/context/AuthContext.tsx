@@ -30,6 +30,7 @@ interface AuthContextValue {
   loading: boolean;
   isLiveBackend: boolean;
   signIn: (email: string, password: string) => Promise<User>;
+  signInWithGoogle: (credential: string) => Promise<User>;
   register: (fullName: string, email: string, password: string) => Promise<User>;
   changePassword: (newPassword: string) => Promise<User>;
   updateProfile: (fullName: string) => Promise<User>;
@@ -102,6 +103,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const nextUser = loginReviewAccount(email, password);
       setUser(nextUser);
       return nextUser;
+    },
+    [isLiveBackend]
+  );
+
+  const signInWithGoogle = useCallback(
+    async (credential: string): Promise<User> => {
+      if (!isLiveBackend) {
+        throw new Error('Google sign-in requires a live backend (VITE_API_BASE_URL).');
+      }
+      const res = await campusFixApi.auth.googleLogin(credential);
+      setStoredToken(res.token);
+      setUser(res.user);
+      return res.user;
     },
     [isLiveBackend]
   );
@@ -183,6 +197,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       loading,
       isLiveBackend,
       signIn,
+      signInWithGoogle,
       register,
       changePassword,
       updateProfile,

@@ -136,6 +136,7 @@ export function findSimilarReports(
     .filter(
       (report) =>
         report.status !== 'Resolved' &&
+        report.status !== 'Rejected' &&
         report.category.trim().toLowerCase() === normCategory &&
         report.building.trim().toLowerCase() === normBuilding
     )

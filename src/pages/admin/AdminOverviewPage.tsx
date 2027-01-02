@@ -18,6 +18,7 @@ const STATUS_BAR_COLOR: Record<ReportStatus, string> = {
   Assigned: 'bg-blue-700',
   'In progress': 'bg-violet-700',
   Resolved: 'bg-emerald-700',
+  Rejected: 'bg-red-700',
 };
 
 export function AdminOverviewPage() {

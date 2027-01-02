@@ -3,7 +3,8 @@ export type ReportStatus =
   | 'Under review'
   | 'Assigned'
   | 'In progress'
-  | 'Resolved';
+  | 'Resolved'
+  | 'Rejected';
 
 export type UserRole = 'student' | 'staff' | 'admin';
 
